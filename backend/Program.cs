@@ -1,53 +1,13 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using BusinessManagementApi.Data;
+using BusinessManagementApi.Models;
 using BusinessManagementApi.Services;
 using BusinessManagementApi.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Get the database connection string
-var connectionString = builder.Configuration.GetConnectionString("BusinessManagementDB")
-    ?? throw new InvalidOperationException("Connection string 'BusinessManagementDB' not found");
-
-// Register the UnitOfWork
-builder.Services.AddScoped<UnitOfWork>();
-
-// Register the NpgsqlDataSource (a connection pool + factory, safe to share)
-builder.Services.AddNpgsqlDataSource(connectionString);
-
-// Register Repositories with the DI container
-// Migrated to NpgsqlDataSource: no lambda needed
-builder.Services.AddScoped<ProductRepository>();
-builder.Services.AddScoped<SaleRepository>();
-builder.Services.AddScoped<DebitSaleRepository>();
-builder.Services.AddScoped<InventoryRepository>();
-builder.Services.AddScoped<InventoryTransactionRepository>();
-builder.Services.AddScoped<DashboardRepository>();
-
-// Not migrated yet: still use the connection string
-// When you migrate one, change it to: builder.Services.AddScoped<XRepository>();
-builder.Services.AddScoped<UserRepository>(sp => new UserRepository(connectionString));
-builder.Services.AddScoped<BusinessRepository>(sp => new BusinessRepository(connectionString));
-
-// Register Services with the DI container
-builder.Services.AddScoped<BusinessService>();
-builder.Services.AddScoped<UserService>();
-builder.Services.AddScoped<ProductService>();
-builder.Services.AddScoped<SaleService>();
-builder.Services.AddScoped<InventoryService>();
-builder.Services.AddScoped<DashboardService>();
-builder.Services.AddScoped<InventoryTransactionService>();
-
-// Add services to the container
-builder.Services.AddControllers();
-
-builder.Services.AddMemoryCache();
-
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
-
-// Add CORS
+// CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -59,45 +19,97 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+// Database
+var connectionString = builder.Configuration.GetConnectionString("BusinessManagementDB")
+    ?? throw new InvalidOperationException("Connection string 'BusinessManagementDB' not found");
+
+builder.Services.AddNpgsqlDataSource(connectionString);
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
+// Identity
+builder.Services
+    .AddIdentityCore<UserModel>(options =>
     {
-        options.MapInboundClaims = false;
-        options.Authority = "https://kayecsjjsjxhhtlaqavh.supabase.co/auth/v1";
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuer = "https://kayecsjjsjxhhtlaqavh.supabase.co/auth/v1",
-            ValidateAudience = false, // later: set to true and add ValidAudience = "authenticated"
-            ValidateIssuerSigningKey = true,
-        };
-    });
+        options.Password.RequiredLength = 8;
+        options.Password.RequireDigit = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireNonAlphanumeric = false;
+
+        options.User.RequireUniqueEmail = true;
+
+        // set to true once you build email confirmation
+        options.SignIn.RequireConfirmedEmail = false;
+    })
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddSignInManager()
+    .AddDefaultTokenProviders();
+
+// Cookie authentication
+builder.Services
+    .AddAuthentication(IdentityConstants.ApplicationScheme)
+    .AddIdentityCookies();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Events.OnRedirectToLogin = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
+    };
+});
 
 builder.Services.AddAuthorization();
 
-builder.Services.AddExceptionHandler<ExceptionHandlerMiddleware>();
+// Unit of work
+builder.Services.AddScoped<UnitOfWork>();
 
+// Repositories
+builder.Services.AddScoped<ProductRepository>();
+builder.Services.AddScoped<SaleRepository>();
+builder.Services.AddScoped<DebitSaleRepository>();
+builder.Services.AddScoped<InventoryRepository>();
+builder.Services.AddScoped<InventoryTransactionRepository>();
+builder.Services.AddScoped<DashboardRepository>();
+builder.Services.AddScoped<UserRepository>(sp => new UserRepository(connectionString));
+builder.Services.AddScoped<BusinessRepository>(sp => new BusinessRepository(connectionString));
+
+// Services
+builder.Services.AddScoped<BusinessService>();
+builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<ProductService>();
+builder.Services.AddScoped<SaleService>();
+builder.Services.AddScoped<InventoryService>();
+builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<InventoryTransactionService>();
+
+builder.Services.AddControllers();
+builder.Services.AddMemoryCache();
+builder.Services.AddOpenApi();
+builder.Services.AddExceptionHandler<ExceptionHandlerMiddleware>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
 app.UseExceptionHandler();
-
 app.UseHttpsRedirection();
-
 app.UseCors("AllowFrontend");
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Custom middleware: ORDER MATTERS
-// The user must be found first, because BusinessAccessMiddleware needs it
+// Order matters: find the user first, then check business access
 app.UseMiddleware<UserExistsMiddleware>();
 app.UseMiddleware<BusinessAccessMiddleware>();
 

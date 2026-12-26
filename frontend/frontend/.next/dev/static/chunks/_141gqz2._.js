@@ -1,0 +1,5 @@
+(globalThis["TURBOPACK_CHUNK_LISTS"] || (globalThis["TURBOPACK_CHUNK_LISTS"] = [])).push({
+    script: typeof document === "object" ? document.currentScript : undefined,
+    chunks: ["static/chunks/_0zzy_4s._.css","static/chunks/node_modules_11ltps8._.js","static/chunks/node_modules_1oui_j-._.js","static/chunks/_1aqk5y9._.js","static/chunks/_192nbdr._.js","static/chunks/node_modules_react-icons_14jf431._.js","static/chunks/node_modules_@supabase_auth-js_dist_module_1vqrmkg._.js","static/chunks/node_modules_axios_0bshbgv._.js","static/chunks/node_modules_recharts_es6_util_1helll4._.js","static/chunks/node_modules_recharts_es6_state_0a6dliv._.js","static/chunks/node_modules_recharts_es6_cartesian_0mzv0k7._.js","static/chunks/node_modules_recharts_es6_component_0na1-t3._.js","static/chunks/node_modules_recharts_es6_058syz4._.js","static/chunks/node_modules_es-toolkit_dist_0i57wfv._.js","static/chunks/node_modules_@supabase_1-v2h06._.js","static/chunks/node_modules_0q59i30._.js","static/chunks/_1a6v_s3._.js"],
+    source: "entry"
+});
