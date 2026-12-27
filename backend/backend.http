@@ -10,7 +10,7 @@ Content-Type: application/json
 {
   "Username": "Ibrahim",
   "Email": "abdulganiyibrahim.dev@gmail.com",
-  "Password": "AbdulganiyIbrahim@095"
+  "Password": ""
 }
 
 ###
@@ -19,7 +19,7 @@ Content-Type: application/json
 
 {
   "email": "abdulganiyibrahim.dev@gmail.com",
-  "password": "AbdulganiyIbrahim@095"
+  "password": ""
 }
 
 ###
