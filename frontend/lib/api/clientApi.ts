@@ -1,12 +1,12 @@
-import axios, { type AxiosRequestConfig } from "axios";
-
-const api = axios.create({
-    baseURL: `${process.env.NEXT_PUBLIC_API_URL}/api`,
-    withCredentials: true, // sends cookies, like credentials: "include"
-    timeout: 15000,
-});
+// lib/api/clientApi.ts
+import type { AxiosRequestConfig } from "axios";
+import { browserApi } from "./browserApi";
 
 export async function clientApi<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
-    const response = await api.request<T>({ ...config, url });
+    const response = await browserApi.request<T>({
+        timeout: 15000,
+        ...config,
+        url: `/api/${url}`,
+    });
     return response.data;
 }
