@@ -77,12 +77,10 @@ builder.Services.AddScoped<DebitSaleRepository>();
 builder.Services.AddScoped<InventoryRepository>();
 builder.Services.AddScoped<InventoryTransactionRepository>();
 builder.Services.AddScoped<DashboardRepository>();
-builder.Services.AddScoped<UserRepository>(sp => new UserRepository(connectionString));
 builder.Services.AddScoped<BusinessRepository>(sp => new BusinessRepository(connectionString));
 
 // Services
 builder.Services.AddScoped<BusinessService>();
-builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<SaleService>();
 builder.Services.AddScoped<InventoryService>();
