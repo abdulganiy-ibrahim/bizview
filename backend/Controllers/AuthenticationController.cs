@@ -67,6 +67,9 @@ public class AuthenticationController : ControllerBase
         if (!result.Succeeded)
             return Unauthorized();
 
+        user.LastSignInAt = DateTime.UtcNow;
+        await _userManager.UpdateAsync(user);
+
         return Ok();
     }
 
@@ -78,7 +81,7 @@ public class AuthenticationController : ControllerBase
         if (user is null)
             return Unauthorized();
 
-        return Ok(new UserDto(user.Id, user.UserName, user.Email, user.CreatedAt));
+        return Ok(new UserDto(user.Id, user.UserName, user.Email, user.LastSignInAt, user.CreatedAt));
     }
 
     [HttpPost("logout")]

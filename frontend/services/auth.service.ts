@@ -1,4 +1,5 @@
 import { clientApi } from "@/lib/api/clientApi";
+import { type AxiosRequestConfig } from 'axios';
 import type { LoginRequest, RegisterRequest, User } from "@/types/authType";
 
 export const authService = {
@@ -8,5 +9,5 @@ export const authService = {
     login: (data: LoginRequest) =>
         clientApi<void>("auth/login", { method: "POST", data }),
 
-    me: () => clientApi<User>("auth/me"),
+    getCurrentUser: (config?: AxiosRequestConfig) => clientApi<User>("auth/me"),
 };

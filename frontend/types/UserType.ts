@@ -1,8 +1,8 @@
 export interface User {
   id: string;
   email: string;
-  displayName: string;
+  username: string;
   phone?: string;
+  lastSignIn?: Date;
   createdAt: Date;
-  lastSignIn: Date;
 }
