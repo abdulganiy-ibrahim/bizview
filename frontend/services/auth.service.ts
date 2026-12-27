@@ -10,4 +10,7 @@ export const authService = {
         clientApi<void>("auth/login", { method: "POST", data }),
 
     getCurrentUser: (config?: AxiosRequestConfig) => clientApi<User>("auth/me"),
+
+    logout: () => 
+        clientApi<void>("auth/logout", { method: "POST"}),
 };

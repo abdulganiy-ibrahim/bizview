@@ -1,7 +1,7 @@
 import axios, { type AxiosRequestConfig } from "axios";
 
 const api = axios.create({
-    baseURL: `http://localhost:5263/api`,
+    baseURL: `${process.env.NEXT_PUBLIC_API_URL}/api`,
     withCredentials: true, // sends cookies, like credentials: "include"
     timeout: 15000,
 });
