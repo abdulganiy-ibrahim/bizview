@@ -42,7 +42,7 @@ public class AuthenticationController : ControllerBase
         if (!result.Succeeded)
             return BadRequest(result.Errors);
 
-        return Ok("Your account has been successfully registered, you can proceed to login");
+        return Ok();
     }
 
     [HttpPost("login")]

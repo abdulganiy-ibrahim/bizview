@@ -1,0 +1,12 @@
+import axios, { type AxiosRequestConfig } from "axios";
+
+const api = axios.create({
+    baseURL: `http://localhost:5263/api`,
+    withCredentials: true, // sends cookies, like credentials: "include"
+    timeout: 15000,
+});
+
+export async function clientApi<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+    const response = await api.request<T>({ ...config, url });
+    return response.data;
+}

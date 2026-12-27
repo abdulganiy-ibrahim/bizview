@@ -1,7 +1,7 @@
 'use client';
 
-import { supabaseBrowserClient } from '@/lib/supabase/supabaseClient';
-import { getSignUpRedirectUrl } from '@/lib/supabase/redirectUrls';
+import { authService } from '@/services/auth.service';
+import { getUserFriendlyError } from '@/lib/api/errorHandler';
 import { useState } from "react"
 import { toast } from 'sonner';
 import { Eye, EyeOff } from 'lucide-react';
@@ -13,7 +13,7 @@ type SignUpFormProps = {
 export default function SignUpForm({ onSwitchToLogin }: SignUpFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
-    name: '',
+    username: '',
     email: '',
     password: ''
   });
@@ -31,30 +31,16 @@ export default function SignUpForm({ onSwitchToLogin }: SignUpFormProps) {
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    const supabase = await supabaseBrowserClient();
 
-    const { data, error } = await supabase.auth.signUp({
-      email: formData.email,
-      password: formData.password,
-      options: {
-        data: {
-          name: formData.name, // stored as user metadata in Supabase
-        },
-        emailRedirectTo: getSignUpRedirectUrl(),
-      },
-    });
-
-    if (error) {
-      toast.error(error.message);
+    try {
+      await authService.register(formData);
+      toast.success('Account created! Please log in.');
+      onSwitchToLogin();
+    } catch (error) {
+      toast.error(getUserFriendlyError(error));
+    } finally {
       setIsLoading(false);
-      return;
     }
-
-    toast.success('Account created! Check your email to verify.');
-    console.log('Session:', data.session); // temporary - so you can inspect the JWT shape
-
-    setIsLoading(false);
   };
 
   return (
@@ -73,13 +59,13 @@ export default function SignUpForm({ onSwitchToLogin }: SignUpFormProps) {
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="name" className="text-sm font-medium text-muted-foreground">Name</label>
+          <label htmlFor="name" className="text-sm font-medium text-muted-foreground">Username</label>
           <input 
-            id="name"
-            name="name"
+            id="username"
+            name="username"
             type="text"
-            placeholder="Enter your name"
-            value={formData.name}
+            placeholder="Enter your username"
+            value={formData.username}
             onChange={handleInputChange}
             className="p-2.5 border border-border rounded-lg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors"
           />
@@ -112,7 +98,7 @@ export default function SignUpForm({ onSwitchToLogin }: SignUpFormProps) {
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-2.5 top-9 text-muted-foreground hover:text-primary transition-colors"
+            className="absolute right-2.5 top-9 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
           >
             {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
           </button> 
