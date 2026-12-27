@@ -1,6 +1,6 @@
+using BusinessManagementApi.Data;
 using BusinessManagementApi.Models;
 using Microsoft.AspNetCore.Mvc;
-using BusinessManagementApi.Data;
 
 namespace BusinessManagementApi.Middleware;
 
@@ -32,7 +32,7 @@ public class BusinessAccessMiddleware
             return;
         }
 
-        if (context.Items["CurrentUser"] is not UserRecord user)
+        if (context.Items["CurrentUser"] is not UserModel user)
         {
             await WriteError(context, StatusCodes.Status401Unauthorized,
                 "Unauthorized", "You must be logged in to access this business.");

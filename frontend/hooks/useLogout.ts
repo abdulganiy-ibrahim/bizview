@@ -1,24 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { supabaseBrowserClient } from "@/lib/supabase/supabaseClient";
+import { authService } from "@/services/auth.service";
+import { getUserFriendlyError } from "@/lib/api/errorHandler";
 
 export function useLogout() {
-  const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(false);
 
-  const logout = async () => {
-    const supabase = await supabaseBrowserClient();
-    setLoading(true);
+    const logout = async () => {
+        setLoading(true);
 
-    const { error } = await supabase.auth.signOut();
+        try {
+            await authService.logout();
+            return { error: null };
+        } catch (error) {
+            return { error: { message: getUserFriendlyError(error) } };
+        } finally {
+            setLoading(false);
+        }
+    };
 
-    setLoading(false);
-
-    return { error };
-  };
-
-  return {
-    logout,
-    loading,
-  };
+    return { logout, loading };
 }

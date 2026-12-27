@@ -33,9 +33,9 @@ export default function UserMenu({ user, onSignOut, loading }: UserMenuProps) {
         aria-label="Open user menu"
         className={`flex items-center gap-2 rounded-full p-1 transition-colors hover:bg-sunken lg:rounded-xl lg:pr-2.5 ${focusRing}`}
       >
-        <Avatar name={user.displayName} className="rounded-full" />
+        <Avatar name={user.username} className="rounded-full" />
         <span className="hidden max-w-32 truncate text-sm font-medium text-foreground lg:block">
-          {user.displayName}
+          {user.username}
         </span>
         <FiChevronDown
           className={`hidden size-4 shrink-0 text-muted transition-transform lg:block ${
@@ -51,7 +51,7 @@ export default function UserMenu({ user, onSignOut, loading }: UserMenuProps) {
         >
           <div className="border-b border-border px-4 py-3">
             <p className="truncate text-sm font-semibold text-foreground">
-              {user.displayName}
+              {user.username}
             </p>
             <p className="truncate text-xs text-muted">{user.email}</p>
           </div>

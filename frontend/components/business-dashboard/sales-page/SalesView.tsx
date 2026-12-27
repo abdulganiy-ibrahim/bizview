@@ -62,7 +62,7 @@ export default function SalesView({
           type="button"
           onClick={() => setIsCreateOpen(true)}
           disabled={!hasProducts}
-          className={`${primaryButton} w-full sm:w-auto`}
+          className={`${primaryButton} w-full sm:w-auto cursor-pointer`}
         >
           <FiPlus className="size-4" />
           New sale

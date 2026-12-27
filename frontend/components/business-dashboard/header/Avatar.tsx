@@ -5,7 +5,7 @@ type AvatarProps = {
 };
 
 // Shows up to two initials from a name, e.g. "Ada Lovelace" -> "AL"
-export default function Avatar({ name, className = "" }: AvatarProps) {
+export default function Avatar({ name = "BizView", className = "" }: AvatarProps) {
   const initials = name
     .split(" ")
     .filter(Boolean)

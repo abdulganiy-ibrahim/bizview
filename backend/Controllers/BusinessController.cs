@@ -1,9 +1,10 @@
-namespace BusinessManagementApi.Controllers;
-
 using BusinessManagementApi.Services;
 using BusinessManagementApi.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+
+namespace BusinessManagementApi.Controllers;
+
 
 [ApiController]
 [Route("api/businesses")]
@@ -20,7 +21,7 @@ public class BusinessController : ControllerBase
   [HttpPost]
   public IActionResult Create(CreateBusinessRecord newBusiness)
   {
-    var user = (UserRecord)HttpContext.Items["CurrentUser"]!;
+    var user = (UserModel)HttpContext.Items["CurrentUser"]!;
 
     var business = _businessService.Create(user.Id, newBusiness);
     return Ok(business);
@@ -29,7 +30,7 @@ public class BusinessController : ControllerBase
   [HttpGet]
   public IActionResult GetBusinesses()
   {
-    var user = (UserRecord)HttpContext.Items["CurrentUser"]!;
+    var user = (UserModel)HttpContext.Items["CurrentUser"]!;
 
     var businesses = _businessService.GetByUserId(user.Id);
 
@@ -39,7 +40,7 @@ public class BusinessController : ControllerBase
   [HttpGet("{businessSlug}")]
   public IActionResult GetBySlug(string businessSlug)
   {
-    var user = (UserRecord)HttpContext.Items["CurrentUser"]!;
+    var user = (UserModel)HttpContext.Items["CurrentUser"]!;
 
     try
     {
@@ -57,7 +58,7 @@ public class BusinessController : ControllerBase
   [HttpDelete("{businessId}")]
   public IActionResult DeleteById(Guid businessId)
   {
-    var user = (UserRecord)HttpContext.Items["CurrentUser"]!;
+    var user = (UserModel)HttpContext.Items["CurrentUser"]!;
 
     try
     {

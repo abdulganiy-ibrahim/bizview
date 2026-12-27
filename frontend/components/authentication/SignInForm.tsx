@@ -1,12 +1,12 @@
 'use client';
 
-import { supabaseBrowserClient } from '@/lib/supabase/supabaseClient';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { redirect, useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
-
-const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+import axios from 'axios';
+import { authService } from '@/services/auth.service';
+import { getUserFriendlyError } from '@/lib//api/errorHandler';
 
 export default function SignInForm() {
   const router = useRouter();
@@ -30,23 +30,14 @@ export default function SignInForm() {
     e.preventDefault();
     setIsLoading(true);
 
-    const supabase = await supabaseBrowserClient();
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: formData.email,
-        password: formData.password,
-      });
-
-      if (error) {
-        toast.error(error.message);
-        return;
-      }
-
+      await authService.login(formData);
       toast.success('Logged in successfully!');
       router.push('/dashboard');
     } catch (error) {
-      toast.error('Something went wrong. Please try again.');
-      console.error(error);
+      // On the login page, 401 means the credentials were wrong
+      const wrongCredentials = axios.isAxiosError(error) && error.response?.status === 401;
+      toast.error(wrongCredentials ? 'Incorrect email or password.' : getUserFriendlyError(error));
     } finally {
       setIsLoading(false);
     }
