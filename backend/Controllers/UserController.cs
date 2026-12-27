@@ -19,7 +19,7 @@ public class UserController : ControllerBase
   [HttpGet("me")]
   public async Task<IActionResult> GetCurrentUser()
   {
-    var user = (UserRecord)HttpContext.Items["CurrentUser"]!;
+    var user = (UserModel)HttpContext.Items["CurrentUser"]!;
 
     var userData = await _userService.GetByIdAsync(user.Id);
 
