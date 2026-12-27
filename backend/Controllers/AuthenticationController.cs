@@ -3,6 +3,7 @@ using BusinessManagementApi.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 
 namespace BusinessManagementApi.Controllers;
 
@@ -78,5 +79,14 @@ public class AuthenticationController : ControllerBase
             return Unauthorized();
 
         return Ok(new UserDto(user.Id, user.UserName, user.Email, user.CreatedAt));
+    }
+
+    [HttpPost("logout")]
+    [Authorize]
+    public async Task<IActionResult> LogoutAsync()
+    {
+        await _signInManager.SignOutAsync();
+
+        return NoContent();
     }
 }

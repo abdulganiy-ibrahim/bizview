@@ -4,3 +4,29 @@ GET {{backend_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+POST {{backend_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "Username": "Ibrahim",
+  "Email": "abdulganiyibrahim.dev@gmail.com",
+  "Password": "AbdulganiyIbrahim@095"
+}
+
+###
+POST {{backend_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "abdulganiyibrahim.dev@gmail.com",
+  "password": "AbdulganiyIbrahim@095"
+}
+
+###
+GET {{backend_HostAddress}}/api/auth/me
+Cookie: .AspNetCore.Identity.Application=CfDJ8Btp1C5vUGtDqhNna5AcrXYdSSF0_67LwrKivsa3XXnC6nJuqr5sbWlmWSIeAxTeAInCLKP3sPtKWZKkoJwxZ-zwiJcE0f9yEoNjvRymvZ0gTaeov5iKVrQp09HDXxxI4JD4pWBYkrwqVWuwv8p5O5rZlEXmm-Ux2FeNihl6wgGb46Vqn0AexIWsBb3gqQwhtk9Xt-bz4kfjdO6qYxngyGdS_MBkV8R17KUFsD51tDwtg44yYu88BPIIBYng2qJQU_sDuW03nHr40a2haK65ProJ8jHpxaiJ01IRUFKLo2pWJfTgVKD38bEInULvZiyKXjuYGtcE_PUr6rxWlPJDrLW3EtT10njG7-aT1qjv44x03FKM8B4ONB071GzWLW5JsrajDSTfQcov8g3Bj1ofIKcKTlnrqkiiFnEtTrb68GjZBTTL_iTkywgh2IGWkILBgDok37VlBeVN7j_CxNm4ZU_1lCUrKCLIWtU-XWj-6asj91vU9bw4GlvlXTfheLhMdazg0HBoyAx-L2JlyA5aaMGUp682ZMcz366GjVNQfq9RD_TScpKo64ZURiCReaaofAdkTlePJ7vIkwF0kXRDJlcWGsRTd9XrT_KG86h1uO0mOA16eF1l3ToBFxFtN6_l0GRskvBxDKPv2fcQBw-42JgeOt6Fw29ZMRVis7s7dV2Uai-ExjCdlDeliILoKdJJxzQg-xMEbOeu3HDxFaDOLNBPkuA0cgFe9qEzXymor_3hb_V78V4gU-XCllcFAuXxlqWkiA5whQ8elJ0yZcEGoz0; expires=Sun, 10 Jan 2027 02:28:09 GMT; path=/; samesite=lax; httponly
+
+
+###
+POST {{backend_HostAddress}}/api/auth/logout
+Cookie: .AspNetCore.Identity.Application=CfDJ8Btp1C5vUGtDqhNna5AcrXYdSSF0_67LwrKivsa3XXnC6nJuqr5sbWlmWSIeAxTeAInCLKP3sPtKWZKkoJwxZ-zwiJcE0f9yEoNjvRymvZ0gTaeov5iKVrQp09HDXxxI4JD4pWBYkrwqVWuwv8p5O5rZlEXmm-Ux2FeNihl6wgGb46Vqn0AexIWsBb3gqQwhtk9Xt-bz4kfjdO6qYxngyGdS_MBkV8R17KUFsD51tDwtg44yYu88BPIIBYng2qJQU_sDuW03nHr40a2haK65ProJ8jHpxaiJ01IRUFKLo2pWJfTgVKD38bEInULvZiyKXjuYGtcE_PUr6rxWlPJDrLW3EtT10njG7-aT1qjv44x03FKM8B4ONB071GzWLW5JsrajDSTfQcov8g3Bj1ofIKcKTlnrqkiiFnEtTrb68GjZBTTL_iTkywgh2IGWkILBgDok37VlBeVN7j_CxNm4ZU_1lCUrKCLIWtU-XWj-6asj91vU9bw4GlvlXTfheLhMdazg0HBoyAx-L2JlyA5aaMGUp682ZMcz366GjVNQfq9RD_TScpKo64ZURiCReaaofAdkTlePJ7vIkwF0kXRDJlcWGsRTd9XrT_KG86h1uO0mOA16eF1l3ToBFxFtN6_l0GRskvBxDKPv2fcQBw-42JgeOt6Fw29ZMRVis7s7dV2Uai-ExjCdlDeliILoKdJJxzQg-xMEbOeu3HDxFaDOLNBPkuA0cgFe9qEzXymor_3hb_V78V4gU-XCllcFAuXxlqWkiA5whQ8elJ0yZcEGoz0; expires=Sun, 10 Jan 2027 02:28:09 GMT; path=/; samesite=lax; httponly
