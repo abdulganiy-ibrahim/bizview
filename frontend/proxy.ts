@@ -1,54 +1,37 @@
-import { isAuthRetryableFetchError } from "@supabase/supabase-js";
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { isProtectedPath } from "@/lib/auth/authRoutes";
 import { redirectToSignUp } from "@/lib/auth/redirectToSignUp";
-import {
-  clearSupabaseAuthCookies,
-  hasSupabaseAuthCookie,
-} from "@/lib/auth/sessionCookies";
-import { createProxySupabaseClient } from "@/lib/supabase/supabaseProxyClient";
 
-// Runs before every page request. It does three things, in this order:
-//   1. Refresh the session cookies if they are about to expire
-//   2. Find out if the user is still signed in
-//   3. If not, and the page is private: log them out and send them to sign up, with a message
+const AUTH_COOKIE = ".AspNetCore.Identity.Application";
+
 export async function proxy(request: NextRequest) {
-  const { supabase, getResponse } = createProxySupabaseClient(request);
+    // Public pages need no check
+    if (!isProtectedPath(request.nextUrl.pathname)) return NextResponse.next();
 
-  // Check if the browser arrived with session cookie.
-  const hadSessionCookie = hasSupabaseAuthCookie(request);
+    if (!request.cookies.has(AUTH_COOKIE)) {
+        return redirectToSignUp(request, NextResponse.next(), "login-required");
+    }
 
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+    // If the backend can't be reached, don't log the user out
+    const me = await fetch(`${process.env.API_URL}/api/auth/me`, {
+        headers: { Cookie: request.cookies.toString() },
+        cache: "no-store",
+    }).catch(() => null);
 
-  // Signed in (cookies may have just been refreshed), or a public page: carry on
-  if (user || !isProtectedPath(request.nextUrl.pathname)) {
-    return getResponse();
-  }
+    if (me?.status === 401) {
+        const redirect = redirectToSignUp(request, NextResponse.next(), "session-expired");
+        redirect.cookies.delete(AUTH_COOKIE);
+        return redirect;
+    }
 
-  // If supabase itself could not be reach, user should stay logged in
-  if (error && isAuthRetryableFetchError(error)) {
-    return getResponse();
-  }
-
-  // Not signed in, on a private page.
-  const redirect = redirectToSignUp(
-    request,
-    getResponse(),
-    hadSessionCookie ? "session-expired" : "login-required",
-  );
-
-  // Log the user out: delete the dead session cookies
-  if (hadSessionCookie) clearSupabaseAuthCookies(request, redirect);
-
-  return redirect;
+    // Pass on a renewed cookie if ASP.NET sent one
+    const response = NextResponse.next();
+    me?.headers.getSetCookie().forEach((c) => response.headers.append("Set-Cookie", c));
+    return response;
 }
 
-// Skip the proxy for static files and images
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
-  ],
+    matcher: [
+        "/((?!api/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    ],
 };

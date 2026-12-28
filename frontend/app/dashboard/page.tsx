@@ -1,6 +1,4 @@
-import { redirect } from "next/navigation";
 import { OnboardingDashboard } from "@/components/create-business-dashboard";
-import { getCurrentUser } from "@/services/auth.server";
 import { getBusinesses } from "@/lib/data/BusinessData";
 import { getServerApi } from "@/lib/api/serverApi";
 import { Business } from "@/types/BusinessType";
@@ -25,10 +23,6 @@ async function loadBusinesses(
 }
 
 export default async function Page() {
-    const user = await getCurrentUser();
-
-    if (!user) redirect("/sign-up");
-
     const api = await getServerApi();
     const businesses = await loadBusinesses(api);
 
