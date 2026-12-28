@@ -18,11 +18,5 @@ export function redirectToSignUp(
     request.method === "GET" ? 307 : 303,
   );
 
-  // IMPORTANT: a new response starts with no cookies.
-  // Copy over any cookies Supabase set on the old one, or they would be lost.
-  currentResponse.cookies
-    .getAll()
-    .forEach((cookie) => redirect.cookies.set(cookie));
-
   return redirect;
 }
