@@ -1,154 +1,192 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
-import { ArrowLeft, KeyRound, Loader2, MailCheck } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useState, type FormEvent } from 'react';
+import { Check, Loader2, LockKeyhole } from 'lucide-react';
 import SlowRequestNotice from '@/components/network/SlowRequestNotice';
 import { SIGN_UP_PATH } from '@/lib/auth/authRoutes';
-import { requestPasswordReset } from './requestPasswordReset';
+import { accountService } from '@/services/account.service';
 import { getNetworkErrorMessage } from '@/lib/network/networkMessages';
-import { validateEmail } from '@/utils/authValidation';
-import { focusRing, iconBadgeClass, inputClass, primaryButtonClass } from './authStyles';
+import { getApiErrorMessage } from '@/utils/apiErrorMessage';
+import {
+    MIN_PASSWORD_LENGTH,
+    validateNewPassword,
+    validatePasswordConfirmation,
+} from '@/utils/authValidation';
+import { iconBadgeClass, primaryButtonClass } from './authStyles';
+import InvalidResetLink from './InvalidResetLink';
+import PasswordField from './PasswordField';
+import PasswordStrengthMeter from './PasswordStrengthMeter';
 
-/** Two screens in one: the email form, and the "check your email" confirmation. */
+// Where "Continue" goes once the password is saved.
+// TODO: change it if you'd rather send people straight to their dashboard.
+const CONTINUE_PATH = SIGN_UP_PATH;
+
+type FieldErrors = { password?: string; confirmPassword?: string };
+
+/** useSearchParams needs a Suspense boundary above it, so the form is wrapped here. */
 export default function ResetPasswordForm() {
-  const [email, setEmail] = useState('');
-  const [emailError, setEmailError] = useState('');
-  const [formError, setFormError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [sentTo, setSentTo] = useState<string | null>(null); // set once the email was sent
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const validationError = validateEmail(email);
-    setEmailError(validationError ?? '');
-    if (validationError) return;
-
-    setIsSubmitting(true);
-    setFormError('');
-
-    try {
-      await requestPasswordReset(email.trim());
-      setSentTo(email.trim());
-    } catch (error) {
-      setFormError(
-        getNetworkErrorMessage(error) ??
-          (error instanceof Error
-            ? error.message
-            : 'Something went wrong. Please try again.'),
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const backToLogin = (
-    <Link
-      href={SIGN_UP_PATH}
-      className={`inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-text-secondary hover:text-foreground ${focusRing}`}
-    >
-      <ArrowLeft className="size-4" />
-      Back to log in
-    </Link>
-  );
-
-  // ---------- Screen 2: the email was sent ----------
-  if (sentTo) {
     return (
-      <div className="flex w-full max-w-sm flex-col items-center text-center">
-        <span className={iconBadgeClass}>
-          <MailCheck className="size-7" />
-        </span>
-
-        <h1 className="text-2xl font-semibold text-foreground">Check your email</h1>
-        {/* Doesn't say whether the account exists, so nobody can use this form to find out who has one */}
-        <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-          If an account exists for{' '}
-          <span className="font-medium break-all text-foreground">{sentTo}</span>,
-          we&apos;ve sent a link to reset your password. It can take a minute to
-          arrive, so check your spam folder too.
-        </p>
-
-        <button
-          type="button"
-          onClick={() => setSentTo(null)}
-          className={`mt-6 cursor-pointer rounded-md text-sm font-medium text-primary hover:underline ${focusRing}`}
-        >
-          Use a different email
-        </button>
-
-        <div className="mt-6">{backToLogin}</div>
-      </div>
+        <Suspense fallback={<Loader2 className="size-6 animate-spin text-primary" />}>
+            <ResetPasswordContent />
+        </Suspense>
     );
-  }
+}
 
-  // ---------- Screen 1: ask for the email ----------
-  return (
-    <div className="w-full max-w-sm">
-      <span className={iconBadgeClass}>
-        <KeyRound className="size-7" />
-      </span>
+/** Two screens in one: the new password form, and the "password updated" confirmation. */
+function ResetPasswordContent() {
+    // Both come from the link in the reset email: ?email=...&token=...
+    const searchParams = useSearchParams();
+    const email = searchParams.get('email');
+    const token = searchParams.get('token');
 
-      <h1 className="text-2xl font-semibold text-foreground">Reset your password</h1>
-      <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-        Enter the email you signed up with and we&apos;ll send you a link to
-        reset your password.
-      </p>
+    const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [errors, setErrors] = useState<FieldErrors>({});
+    const [formError, setFormError] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isDone, setIsDone] = useState(false);
 
-      <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-5">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="reset-email" className="text-sm font-medium text-foreground">
-            Email address
-          </label>
-          <input
-            id="reset-email"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              setEmailError('');
-              setFormError('');
-            }}
-            disabled={isSubmitting}
-            aria-invalid={Boolean(emailError)}
-            aria-describedby={emailError ? 'reset-email-error' : undefined}
-            className={`${inputClass} ${emailError ? 'border-danger' : 'border-border'}`}
-          />
-          {emailError && (
-            <p id="reset-email-error" className="text-xs text-danger">
-              {emailError}
+    if (!email || !token) return <InvalidResetLink />;
+
+    const changePassword = (value: string) => {
+        setPassword(value);
+        setErrors((previous) => ({ ...previous, password: undefined }));
+        setFormError('');
+    };
+
+    const changeConfirmPassword = (value: string) => {
+        setConfirmPassword(value);
+        setErrors((previous) => ({ ...previous, confirmPassword: undefined }));
+        setFormError('');
+    };
+
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        const newErrors: FieldErrors = {
+            password: validateNewPassword(password),
+            confirmPassword: validatePasswordConfirmation(password, confirmPassword),
+        };
+        setErrors(newErrors);
+        if (newErrors.password || newErrors.confirmPassword) return;
+
+        setIsSubmitting(true);
+        setFormError('');
+
+        try {
+            await accountService.resetPassword({ email, token, newPassword: password });
+            setIsDone(true);
+        } catch (error) {
+            setFormError(
+                getNetworkErrorMessage(error) ??
+                getApiErrorMessage(error) ??
+                (error instanceof Error
+                    ? error.message
+                    : 'Something went wrong. Please try again.'),
+            );
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    // ---------- Screen 2: the password was saved ----------
+    if (isDone) {
+        return (
+            <div className="flex w-full max-w-sm flex-col items-center text-center">
+                <span className={iconBadgeClass}>
+                    <Check className="size-7" />
+                </span>
+
+                <h1 className="text-2xl font-semibold text-foreground">Password updated</h1>
+                <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+                    Your password has been changed. You can now log in with your new
+                    password.
+                </p>
+
+                <Link href={CONTINUE_PATH} className={`${primaryButtonClass} mt-8`}>
+                    Continue to log in
+                </Link>
+            </div>
+        );
+    }
+
+    // ---------- Screen 1: type the new password ----------
+    const passwordsMatch =
+        confirmPassword !== '' && confirmPassword === password && !errors.confirmPassword;
+
+    return (
+        <div className="w-full max-w-sm">
+            <span className={iconBadgeClass}>
+                <LockKeyhole className="size-7" />
+            </span>
+
+            <h1 className="text-2xl font-semibold text-foreground">Set a new password</h1>
+            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+                Choose a strong password you haven&apos;t used before. You&apos;ll use it to
+                log in.
             </p>
-          )}
+
+            <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-5">
+                <div className="flex flex-col gap-2.5">
+                    <PasswordField
+                        id="new-password"
+                        label="New password"
+                        value={password}
+                        onChange={changePassword}
+                        error={errors.password}
+                        disabled={isSubmitting}
+                    />
+                    {/* The requirement first, then a live strength bar once they start typing */}
+                    {password ? (
+                        <PasswordStrengthMeter password={password} />
+                    ) : (
+                        <p className="text-xs text-text-secondary">
+                            Use at least {MIN_PASSWORD_LENGTH} characters.
+                        </p>
+                    )}
+                </div>
+
+                <div className="flex flex-col gap-2">
+                    <PasswordField
+                        id="confirm-new-password"
+                        label="Confirm new password"
+                        value={confirmPassword}
+                        onChange={changeConfirmPassword}
+                        error={errors.confirmPassword}
+                        disabled={isSubmitting}
+                    />
+                    {passwordsMatch && (
+                        <p className="flex items-center gap-1.5 text-xs text-primary">
+                            <Check className="size-3.5" />
+                            Passwords match
+                        </p>
+                    )}
+                </div>
+
+                {formError && (
+                    <p
+                        role="alert"
+                        className="rounded-xl bg-danger/10 px-3.5 py-3 text-sm text-danger"
+                    >
+                        {formError}
+                    </p>
+                )}
+
+                <SlowRequestNotice isPending={isSubmitting} />
+
+                <button type="submit" disabled={isSubmitting} className={primaryButtonClass}>
+                    {isSubmitting ? (
+                        <>
+                            <Loader2 className="size-4 animate-spin" />
+                            Saving...
+                        </>
+                    ) : (
+                        'Save password'
+                    )}
+                </button>
+            </form>
         </div>
-
-        {formError && (
-          <p
-            role="alert"
-            className="rounded-xl bg-danger/10 px-3.5 py-3 text-sm text-danger"
-          >
-            {formError}
-          </p>
-        )}
-
-        <SlowRequestNotice isPending={isSubmitting} />
-
-        <button type="submit" disabled={isSubmitting} className={primaryButtonClass}>
-          {isSubmitting ? (
-            <>
-              <Loader2 className="size-4 animate-spin" />
-              Sending link...
-            </>
-          ) : (
-            'Reset password'
-          )}
-        </button>
-      </form>
-
-      <div className="mt-6 flex justify-center">{backToLogin}</div>
-    </div>
-  );
+    );
 }

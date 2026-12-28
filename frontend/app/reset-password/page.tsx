@@ -1,6 +1,6 @@
 import { ResetPasswordForm } from "@/components/authentication";
 
-export default function ResetPasswordPage() {
+export default function UpdatePasswordPage() {
   return (
     <main className="flex min-h-screen items-center justify-center px-6 py-12">
       <ResetPasswordForm />

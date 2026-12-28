@@ -87,7 +87,7 @@ export default function SignInForm() {
           </button>
 
           <p className="text-base text-muted-foreground *:mt-1">
-            Forgot your password? <button type='button' onClick={() => router.push('/reset-password')} className="text-primary hover:underline cursor-pointer">Reset it</button>
+            Forgot your password? <button type='button' onClick={() => router.push('/forgot-password')} className="text-primary hover:underline cursor-pointer">Reset it</button>
           </p>
         </div>
 
