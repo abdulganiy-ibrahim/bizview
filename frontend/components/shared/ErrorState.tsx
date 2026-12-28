@@ -1,34 +1,21 @@
-import { FiAlertTriangle } from "react-icons/fi";
+type ErrorStateProps = {
+    title: string;
+    message: string;
+    onRetry: () => void;
+};
 
-interface ErrorStateProps {
-  title?: string;
-  message?: string;
-  onRetry?: () => void;
-  retryLabel?: string;
-}
-
-export default function ErrorState({
-  title = "Something went wrong",
-  message = "An unexpected error occurred. Please try again.",
-  onRetry,
-  retryLabel = "Try again",
-}: ErrorStateProps) {
-  return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border-strong bg-surface px-6 py-16 text-center">
-      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-danger-tint text-danger">
-        <FiAlertTriangle size={20} />
-      </div>
-      <h3 className="mt-4 text-sm font-medium text-foreground">{title}</h3>
-      <p className="mt-1 max-w-xs text-sm text-muted">{message}</p>
-      {onRetry && (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white cursor-pointer hover:bg-primary-hover"
-        >
-          {retryLabel}
-        </button>
-      )}
-    </div>
-  );
+export default function ErrorState({ title, message, onRetry }: ErrorStateProps) {
+    return (
+        <div role="alert" className="mx-auto my-8 w-full max-w-md rounded-2xl border border-border bg-background-card p-6 text-center">
+            <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+            <p className="mt-2 text-sm text-muted">{message}</p>
+            <button
+                type="button"
+                onClick={onRetry}
+                className="mt-5 w-full cursor-pointer rounded-full bg-primary px-6 py-2.5 text-white sm:w-auto"
+            >
+                Try again
+            </button>
+        </div>
+    );
 }
