@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { OnboardingDashboard } from "@/components/create-business-dashboard";
-import { getCurrentUser } from "@/lib/data/AuthData";
+import { getCurrentUser } from "@/services/auth.server";
 import { getBusinesses } from "@/lib/data/BusinessData";
 import { getServerApi } from "@/lib/api/serverApi";
 import { Business } from "@/types/BusinessType";
