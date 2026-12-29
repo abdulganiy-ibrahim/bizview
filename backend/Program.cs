@@ -1,6 +1,7 @@
 using BusinessManagementApi.Data;
 using BusinessManagementApi.Middleware;
 using BusinessManagementApi.Models;
+using BusinessManagementApi.RateLimiting;
 using BusinessManagementApi.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -104,6 +105,7 @@ builder.Services.AddScoped<SaleService>();
 builder.Services.AddScoped<InventoryService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<InventoryTransactionService>();
+builder.Services.AddPasswordRateLimiting();
 
 // ---------- API ----------
 builder.Services.AddControllers();
@@ -129,6 +131,7 @@ else
 app.UseCors("AllowFrontend");
 
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 // Find the user first, then check business access
